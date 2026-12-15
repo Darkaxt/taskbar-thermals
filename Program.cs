@@ -23,6 +23,9 @@ internal static class Program
             Environment.SetEnvironmentVariable("TMP", RuntimeDirectory);
             Environment.SetEnvironmentVariable("DOTNET_BUNDLE_EXTRACT_BASE_DIR", Path.Combine(RuntimeDirectory, "bundle"));
         }
+        // The private child inherits the parent's token/runtime and must never
+        // create a UI, acquire the overlay mutex, register startup or request UAC.
+        if (args.FirstOrDefault() == "--sensor-worker") return SensorWorker.Run();
         ApplicationConfiguration.Initialize();
 
         switch (args.FirstOrDefault())

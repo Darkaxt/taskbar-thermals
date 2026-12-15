@@ -39,7 +39,7 @@ internal sealed class OverlayForm : Form
     private readonly Native.WinEventDelegate _winEventProc;
     private IntPtr _winEventHook;
     private Thread? _worker;
-    private SensorReader? _sensors;
+    private SensorProcess? _sensors;
     private volatile bool _sensorsFailed;
     private bool? _startupEnabled;
     private DetailPanel? _panel;
@@ -138,6 +138,7 @@ internal sealed class OverlayForm : Form
         _placementTimer.Start();
         _updateTimer.Start();
 
+        _sensors = new SensorProcess(Program.RuntimeDirectory);
         _worker = new Thread(WorkerLoop) { IsBackground = true, Name = "Sensors" };
         _worker.Start();
         _coolerWorker = Task.Run(() => _cooler.RunAsync(_coolerStop.Token));
@@ -155,12 +156,12 @@ internal sealed class OverlayForm : Form
         _tray.Dispose();
         _stop.Set();
         _coolerStop.Cancel();
+        _sensors?.Dispose(); // Cancel an owned blocked read before joining its thread.
         _coolerWorker?.GetAwaiter().GetResult();
         _worker?.Join();
         _coolerStop.Dispose();
         _tooltip.Dispose();
         _minutes.Flush();
-        _sensors?.Dispose();
         _processes.Dispose();
         _stability.Dispose();
         _panel?.Dispose();
@@ -178,18 +179,6 @@ internal sealed class OverlayForm : Form
 
     private void WorkerLoop()
     {
-        try
-        {
-            _sensors = new SensorReader();
-        }
-        catch (Exception ex)
-        {
-            _sensorsFailed = true;
-            Post(OnSensorReadFailed);
-            AppPaths.LogError(ex);
-            return;
-        }
-
         do
         {
             try
@@ -203,6 +192,7 @@ internal sealed class OverlayForm : Form
             }
             catch (Exception ex)
             {
+                if (_stop.WaitOne(0)) break;
                 Post(OnSensorReadFailed);
                 AppPaths.LogError(ex);
             }

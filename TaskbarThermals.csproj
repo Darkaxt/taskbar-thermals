@@ -15,7 +15,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <Version>1.2.4</Version>
+    <Version>1.2.5</Version>
     <Product>Taskbar Thermals</Product>
     <AssemblyTitle>Taskbar Thermals</AssemblyTitle>
     <Description>CPU/GPU taskbar icons with temperature, usage and Flydigi BS2 Pro / BS3 Pro fan telemetry</Description>

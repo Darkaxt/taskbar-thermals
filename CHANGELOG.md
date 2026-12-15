@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.5
+
+- Keep the taskbar UI alive when a native hardware sensor call terminates its reader. CPU/GPU sampling now runs in one owned background child; a real child failure clears old readings and the next configured sampling iteration can start a fresh reader.
+- Tie the reader to the widget's lifetime, cancel owned blocked reads on exit and retain existing stale-reading handling, independent read-only THRM fan telemetry, settings, startup/runtime paths and StartAllBack appearance.
+
 ## 1.2.4
 
 - Read live fan speed from both BS2 Pro and BS3 Pro through THRM, including switching between the two office fanpads without restarting the widget. Both Pro models use measured RPM divided by 4,000 RPM.
